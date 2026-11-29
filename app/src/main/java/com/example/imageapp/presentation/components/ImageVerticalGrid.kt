@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
@@ -20,7 +21,7 @@ import androidx.compose.ui.unit.sp
 import androidx.paging.compose.LazyPagingItems
 import com.example.imageapp.domain.model.DomainUnsplashImage
 import kotlin.math.round
-
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 
 @Composable
 fun ImageVerticalGrid(
@@ -32,14 +33,16 @@ fun ImageVerticalGrid(
     onFavClick: (DomainUnsplashImage) -> Unit,
     isFav: Boolean = true,
     favoriteImageIDs: List<String>,
+    state: LazyStaggeredGridState = rememberLazyStaggeredGridState()
 ) {
-    val scrollState = rememberLazyStaggeredGridState()
+
 
     Box(
         modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
+
             modifier = Modifier,
-            state = scrollState,
+            state = state,
             columns = StaggeredGridCells.Adaptive(120.dp),
             contentPadding = PaddingValues(10.dp),
             verticalItemSpacing = 10.dp,

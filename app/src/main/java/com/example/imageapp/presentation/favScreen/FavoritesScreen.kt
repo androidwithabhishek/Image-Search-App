@@ -28,12 +28,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.paging.compose.LazyPagingItems
-import com.example.imageapp.presentation.components.HomeTopAppBar
+
 import com.example.imageapp.presentation.components.ImageVerticalGrid
 import com.example.imageapp.presentation.components.ZoomedImageCard
 import com.example.imageapp.presentation.components.blurred.BlurredImageVerticalGrid
 import com.example.imageapp.R
 import com.example.imageapp.domain.model.DomainUnsplashImage
+
 import com.example.imageapp.utils.SnackBarEvent
 import kotlinx.coroutines.flow.Flow
 
@@ -76,35 +77,34 @@ fun FavoritesScreen(
                 showImagePreview = true
             },
             onImageDragEnd = { showImagePreview = false },
-            onFavClick = { toggleFavoriteStatus(it) } ,
-            isFav =false,
+            onFavClick = { toggleFavoriteStatus(it) },
+            isFav = false,
         )
 
 
         Column {
 
-            HomeTopAppBar(
+
+            FavoriteTopAppBar(
                 topAppBarScrollBehavior = scrollBehavior,
-                title = "Favorite",
+                title = "Your Favorite Images",
                 onSearchClick = onSearchClick
             )
+
+
 
             ImageVerticalGrid(
                 images = images,
                 onImageClick = onImageClick,
                 favoriteImageIDs = favoriteImageIDs,
-
                 onImageDragStart = { image ->
                     activeImage = image
                     showImagePreview = true
                 },
                 onImageDragEnd = { showImagePreview = false },
-
                 onFavClick = { toggleFavoriteStatus(it) },
                 isFav = false,
-
-
-                )
+            )
 
         }
 
@@ -118,10 +118,7 @@ fun FavoritesScreen(
             )
         }
 
-
     }
-
-
 }
 
 

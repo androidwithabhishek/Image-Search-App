@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -15,6 +16,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,13 +28,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
-import com.example.imageapp.presentation.components.HomeTopAppBar
+
 import com.example.imageapp.presentation.components.ImageVerticalGrid
 import com.example.imageapp.presentation.components.ZoomedImageCard
 import com.example.imageapp.presentation.components.blurred.BlurredImageVerticalGrid
 import com.example.imageapp.R
 import com.example.imageapp.domain.model.DomainUnsplashImage
+import com.example.imageapp.presentation.components.BlurredBackground
+import com.example.imageapp.presentation.components.rememberBackgroundUrl
 import com.example.imageapp.utils.SnackBarEvent
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.Flow
 
 
@@ -48,11 +53,13 @@ fun HomeScreen(
     toggleFavoriteStatus: (DomainUnsplashImage) -> Unit,
     onSearchClick: () -> Unit,
     onFABClick: () -> Unit,
-    ) {
+) {
 
     var showImagePreview by remember { mutableStateOf(false) }
     var activeImage by remember { mutableStateOf<DomainUnsplashImage?>(null) }
-
+    val gridState = rememberLazyStaggeredGridState()
+    val backgroundUrl = rememberBackgroundUrl(images, gridState)
+    val hazeState = rememberHazeState()
 
     LaunchedEffect(key1 = true) {
         snackBarEvent.collect { event ->
@@ -60,23 +67,13 @@ fun HomeScreen(
         }
     }
 
+
+
     Box(modifier = Modifier.fillMaxSize()) {
 
 
-        BlurredImageVerticalGrid(
-            images = images,
-            onImageClick = onImageClick,
-            favoriteImageIDs = favoriteImageIDs,
 
-            onImageDragStart = { image ->
-                activeImage = image
-                showImagePreview = true
-            },
-            onImageDragEnd = { showImagePreview = false },
-            onFavClick = { toggleFavoriteStatus(it) } ,
-            isFav =  false,
-        )
-
+        BlurredBackground(imageUrl = backgroundUrl)
 
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -86,11 +83,11 @@ fun HomeScreen(
 
             HomeTopAppBar(
                 topAppBarScrollBehavior = scrollBehavior,
-                title = "ImageApp",
-                onSearchClick = onSearchClick
+                title = "Image App",
+                onSearchClick = onSearchClick,
+                hazeState = hazeState
             )
 
-            val gridState = rememberLazyGridState()
 
 
             ImageVerticalGrid(
@@ -105,7 +102,8 @@ fun HomeScreen(
                 },
                 onImageDragEnd = { showImagePreview = false },
                 isFav = false,
-                onFavClick =  { toggleFavoriteStatus(it) },
+                onFavClick = { toggleFavoriteStatus(it) },
+                state = gridState
             )
 
 

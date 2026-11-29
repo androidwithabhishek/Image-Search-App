@@ -50,7 +50,6 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.example.imageapp.presentation.components.DownloadBottomSheet
-import com.example.imageapp.presentation.components.FullScreenTopBar
 import com.example.imageapp.presentation.components.ImageDownloadOption
 import com.example.imageapp.domain.model.DomainUnsplashImage
 import com.example.imageapp.utils.SnackBarEvent
@@ -182,9 +181,6 @@ fun FullImageScreen(
 
             )
 
-
-
-
             Image(
                 painter = if (state is AsyncImagePainter.State.Loading) thumbnailPainter else painter,
                 contentDescription = "Full Image",
@@ -218,7 +214,7 @@ fun FullImageScreen(
                     })
 
             if (thumbnailPainterState is AsyncImagePainter.State.Loading) {
-                CircularProgressIndicator(color = Color.White,)
+                CircularProgressIndicator()
             }
         }
 
