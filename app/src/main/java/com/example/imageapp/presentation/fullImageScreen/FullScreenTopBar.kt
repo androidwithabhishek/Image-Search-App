@@ -63,7 +63,7 @@ fun FullScreenTopBar(
         ) {
             IconButton(
                 onClick = onBackButtonClick,
-                modifier = Modifier.size(44.dp).glass(hazeState)
+                modifier = Modifier.size(32.dp).glass(hazeState)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -72,7 +72,7 @@ fun FullScreenTopBar(
                 )
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(24.dp))
 
             Box(modifier = Modifier.weight(1f)) {
                 if (image != null) {

@@ -10,20 +10,17 @@ import androidx.compose.foundation.gestures.animateZoomBy
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-
 import androidx.compose.foundation.layout.Box
-
 import androidx.compose.foundation.layout.BoxWithConstraints
-
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -36,35 +33,33 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.example.imageapp.presentation.components.DownloadBottomSheet
-import com.example.imageapp.presentation.components.ImageDownloadOption
 import com.example.imageapp.domain.model.DomainUnsplashImage
+import com.example.imageapp.presentation.components.DownloadBottomSheet
+import com.example.imageapp.presentation.components.HideStatusBar
+import com.example.imageapp.presentation.components.ImageDownloadOption
 import com.example.imageapp.utils.SnackBarEvent
 import com.example.imageapp.utils.rememberWindowInsetsController
-import com.example.imageapp.utils.toggleStatusBars
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlin.math.max
-
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun FullImageScreen(
-
     snackBarHostState: SnackbarHostState,
     snackBarEvent: Flow<SnackBarEvent>,
     imageClass: DomainUnsplashImage?,
@@ -72,47 +67,84 @@ fun FullImageScreen(
     onPhotographerNameClick: (String) -> Unit,
     onImageDownloadClick: (String, String?) -> Unit
 ) {
+
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var showBars by rememberSaveable { mutableStateOf(false) }
+    var showBars by rememberSaveable { mutableStateOf(true) }
     val windowInsetsController = rememberWindowInsetsController()
     var isDownloadBottomSheetOpen by remember { mutableStateOf(false) }
-    var sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    
+    HideStatusBar()
+    DisposableEffect(Unit) {
+        onDispose {
+            windowInsetsController.show(WindowInsetsCompat.Type.navigationBars())
+        }
+    }
     val rawUrl = imageClass?.imageUrlRaw
-    val imageUrl = imageClass?.imageUrlRegular
     val thumbnailUrl = imageClass?.imageUrlSmall
 
-    val imageRequest = ImageRequest.Builder(context).data(rawUrl).crossfade(false)
-        .diskCachePolicy(CachePolicy.ENABLED).memoryCachePolicy(CachePolicy.ENABLED).build()
+    val imageRequest = remember(rawUrl) {
+        ImageRequest.Builder(context)
+            .data(rawUrl)
+            .crossfade(false)
+            .diskCachePolicy(CachePolicy.ENABLED)
+            .memoryCachePolicy(CachePolicy.ENABLED)
+            .build()
+    }
 
-    val imageRequestThumb = ImageRequest.Builder(context).data(thumbnailUrl).crossfade(false)
-        .diskCachePolicy(CachePolicy.ENABLED).memoryCachePolicy(CachePolicy.ENABLED).build()
+    val thumbnailRequest = remember(thumbnailUrl) {
+        ImageRequest.Builder(context)
+            .data(thumbnailUrl)
+            .crossfade(false)
+            .diskCachePolicy(CachePolicy.ENABLED)
+            .memoryCachePolicy(CachePolicy.ENABLED)
+            .build()
+    }
 
     val painter = rememberAsyncImagePainter(model = imageRequest)
-    val thumbnailPainter = rememberAsyncImagePainter(model = imageRequestThumb)
+    val thumbnailPainter = rememberAsyncImagePainter(model = thumbnailRequest)
     val state by painter.state.collectAsState()
-    val thumbnailPainterState by thumbnailPainter.state.collectAsState()
+    val thumbnailState by thumbnailPainter.state.collectAsState()
+
+    val isFullImageReady = state is AsyncImagePainter.State.Success
+    val displayPainter = if (isFullImageReady) painter else thumbnailPainter
+
+    // Status bar: always hidden on this screen
+    DisposableEffect(Unit) {
+        windowInsetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
+
+        onDispose {
+            windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    // Navigation bar: follows the top bar
+    LaunchedEffect(showBars) {
+        if (showBars) {
+            windowInsetsController.show(WindowInsetsCompat.Type.navigationBars())
+        } else {
+            windowInsetsController.hide(WindowInsetsCompat.Type.navigationBars())
+        }
+    }
 
     LaunchedEffect(Unit) {
-
-        windowInsetsController.toggleStatusBars(showBars)
-    }
-    LaunchedEffect(true) {
         snackBarEvent.collect { event ->
             snackBarHostState.showSnackbar(
-                message = event.message, duration = event.duration
+                message = event.message,
+                duration = event.duration
             )
         }
-
     }
-    BackHandler {
-        windowInsetsController.toggleStatusBars(true)
-        onBackClick()
 
+    BackHandler {
+        onBackClick()
     }
 
     DownloadBottomSheet(
+        backgroundImageUrl = thumbnailUrl,
         onDismissRequest = { isDownloadBottomSheetOpen = false },
         sheetState = sheetState,
         isOpen = isDownloadBottomSheetOpen,
@@ -129,37 +161,30 @@ fun FullImageScreen(
                 ImageDownloadOption.MEDIUM -> imageClass?.imageUrlRegular
                 ImageDownloadOption.ORIGINAL -> imageClass?.imageUrlRaw
             }
-            url.let {
-                onImageDownloadClick(it.toString(), imageClass?.description?.take(10).toString())
-                Toast.makeText(context, "Downloading...", Toast.LENGTH_SHORT).show()
+            url?.let {
+                val fileName = imageClass?.description
+                    ?.replace(Regex("[^A-Za-z0-9 _-]"), "")
+                    ?.trim()
+                    ?.take(30)
+                    ?.ifBlank { null }
+                    ?: "ImageApp_${System.currentTimeMillis()}"
+
+                onImageDownloadClick(it.toString(), fileName)
+                Toast.makeText(context, "Downloading Started ", Toast.LENGTH_SHORT).show()
             }
         }
-
     )
 
-
-
-
-
-
-
-
-
-
-
-
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
     ) {
         BoxWithConstraints(
-            modifier = Modifier.fillMaxSize(),contentAlignment = Alignment.Center
-
-            ) {
-
-
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
             var scale by remember { mutableFloatStateOf(1f) }
             var offset by remember { mutableStateOf(Offset.Zero) }
-            val isImageZoomed: Boolean by remember { derivedStateOf { scale != 1f } }
+            val isImageZoomed by remember { derivedStateOf { scale != 1f } }
             val transformState = rememberTransformableState { zoomChange, offsetChange, _ ->
                 scale = max(scale * zoomChange, 1f)
                 val maxX = (constraints.maxWidth * (scale - 1)) / 2
@@ -170,19 +195,19 @@ fun FullImageScreen(
                 )
             }
 
+            // Blurred background
             Image(
-                painter = if (state is AsyncImagePainter.State.Loading) thumbnailPainter else painter,
-                contentDescription = "Full Image",
-                contentScale = ContentScale.Fit,
+                painter = displayPainter,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .blur(999999999.dp)
-                    .alpha(1f)
                     .fillMaxSize()
-
+                    .blur(50.dp)
             )
 
+            // Main zoomable image
             Image(
-                painter = if (state is AsyncImagePainter.State.Loading) thumbnailPainter else painter,
+                painter = displayPainter,
                 contentDescription = "Full Image",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -197,47 +222,38 @@ fun FullImageScreen(
                                 scope.launch { transformState.animateZoomBy(zoomFactor = 3f) }
                             }
                         },
-                        onClick = {
-                            showBars = !showBars
-                            windowInsetsController.toggleStatusBars(show = showBars)
-                        },
+                        onClick = { showBars = !showBars },
                         indication = null,
-                        interactionSource = remember { MutableInteractionSource() })
+                        interactionSource = remember { MutableInteractionSource() }
+                    )
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
                         translationX = offset.x
                         translationY = offset.y
+                    }
+            )
 
-
-
-                    })
-
-            if (thumbnailPainterState is AsyncImagePainter.State.Loading) {
+            if (!isFullImageReady && thumbnailState is AsyncImagePainter.State.Loading) {
                 CircularProgressIndicator()
             }
         }
 
-
-
-
-
-
-
-
-        FullScreenTopBar(
+        // Top bar: change 32.dp to move it up or down
+        Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 5.dp, vertical = 40.dp),
-            image = imageClass,
-            isVisible = showBars,
-            onBackButtonClick = onBackClick,
-            onProfileClick = onPhotographerNameClick,
-            onDownloadClick = { isDownloadBottomSheetOpen = true })
-
+                .padding(start = 10.dp, end = 10.dp, top = 20.dp)
+        ) {
+            FullScreenTopBar(
+                modifier = Modifier.fillMaxWidth(),
+                image = imageClass,
+                isVisible = showBars,
+                onBackButtonClick = onBackClick,
+                onProfileClick = onPhotographerNameClick,
+                onDownloadClick = { isDownloadBottomSheetOpen = true }
+            )
+        }
     }
-
-
 }
-

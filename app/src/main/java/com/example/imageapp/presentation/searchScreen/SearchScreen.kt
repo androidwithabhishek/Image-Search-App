@@ -139,6 +139,7 @@ fun SearchScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+
         BlurredBackground(
             imageUrl = backgroundUrl,
             modifier = Modifier.hazeSource(hazeState)

@@ -20,6 +20,7 @@ import com.example.imageapp.presentation.fullImageScreen.FullScreenViewModel
 
 import com.example.imageapp.presentation.favScreen.FavViewModel
 import com.example.imageapp.presentation.favScreen.FavoritesScreen
+import com.example.imageapp.presentation.fullImageScreen.FullImageScreen
 
 import com.example.imageapp.presentation.profileScreen.ProfileScreen
 import com.example.imageapp.presentation.searchScreen.SearchScreen
@@ -27,7 +28,7 @@ import com.example.imageapp.presentation.searchScreen.SearchScreen
 import com.example.imageapp.presentation.searchScreen.SearchViewModel
 
 
-import com.example.imageapp.presentation.fullImageScreen.FullImageScreen
+
 import com.example.imageapp.presentation.homeScreen.HomeScreen
 import com.example.imageapp.presentation.homeScreen.MainViewModel
 

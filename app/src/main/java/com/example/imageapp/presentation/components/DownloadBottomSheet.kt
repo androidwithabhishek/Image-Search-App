@@ -3,18 +3,20 @@ package com.example.imageapp.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.HighQuality
+import androidx.compose.material.icons.outlined.PhotoSizeSelectLarge
+import androidx.compose.material.icons.outlined.PhotoSizeSelectSmall
+import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
@@ -22,24 +24,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 
-import androidx.compose.foundation.layout.*
-
-
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.HighQuality
-import androidx.compose.material.icons.outlined.PhotoSizeSelectLarge
-import androidx.compose.material.icons.outlined.PhotoSizeSelectSmall
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material3.*
-
-import androidx.compose.ui.graphics.Color
-
+private val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+private val CardShape = RoundedCornerShape(22.dp)
+private val GlassFill = Color.White.copy(alpha = 0.12f)
+private val GlassBorder = Color.White.copy(alpha = 0.18f)
+private val SecondaryText = Color.White.copy(alpha = 0.70f)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +45,8 @@ fun DownloadBottomSheet(
     sheetState: SheetState,
     isOpen: Boolean,
     onLabelClick: (ImageDownloadOption) -> Unit,
-    option: List<ImageDownloadOption> = ImageDownloadOption.entries
+    option: List<ImageDownloadOption> = ImageDownloadOption.entries,
+    backgroundImageUrl: Any? = null
 ) {
     if (!isOpen) return
 
@@ -56,309 +54,182 @@ fun DownloadBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         containerColor = Color.Transparent,
-        scrimColor = Color.Black.copy(alpha = 0.55f),
-        dragHandle = null
+        scrimColor = Color.Black.copy(alpha = 0.40f),
+        dragHandle = null,
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
     ) {
-
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(
-                    RoundedCornerShape(
-                        topStart = 32.dp,
-                        topEnd = 32.dp
-                    )
-                )
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
-                            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.96f)
-                        )
-                    )
-                )
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                    shape = RoundedCornerShape(
-                        topStart = 32.dp,
-                        topEnd = 32.dp
-                    )
-                )
-                .padding(
-                    start = 20.dp,
-                    end = 20.dp,
-                    top = 12.dp,
-                    bottom = 28.dp
-                )
+                .clip(SheetShape)
+                .background(Color(0xFF1C1C1E))
+                .border(1.dp, GlassBorder, SheetShape)
         ) {
-
-            // ─────────────────────────────
-            // Drag Handle
-            // ─────────────────────────────
-
-            Box(
+            // Blurred photo
+            AsyncImage(
+                model = backgroundImageUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .width(42.dp)
-                    .height(5.dp)
-                    .clip(CircleShape)
-                    .background(
-                        MaterialTheme.colorScheme.onSurface.copy(
-                            alpha = 0.25f
-                        )
-                    )
+                    .matchParentSize()
+                    .blur(50.dp)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            // Dim layer so text stays readable
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(Color.Black.copy(alpha = 0.50f))
+            )
 
-
-            // ─────────────────────────────
-            // Header
-            // ─────────────────────────────
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            MaterialTheme.colorScheme.primary.copy(
-                                alpha = 0.12f
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Download,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(27.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = "Download Image",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(3.dp))
-
-                    Text(
-                        text = "Choose your preferred quality",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-
-            // ─────────────────────────────
-            // Options
-            // ─────────────────────────────
-
-            option.forEach { item ->
-
-                DownloadOptionCard(
-                    option = item,
-                    onClick = {
-                        onLabelClick(item)
-                    }
-                )
-
-                if (item != option.last()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
-            }
-
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-
-            // ─────────────────────────────
-            // Footer
-            // ─────────────────────────────
-
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp)
             ) {
-
-                Icon(
-                    imageVector = Icons.Outlined.Security,
-                    contentDescription = null,
-                    modifier = Modifier.size(15.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                // Drag handle
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .size(width = 42.dp, height = 5.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.40f))
                 )
 
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
-                Text(
-                    text = "Image will be saved to your device",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                // Header
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlassIcon(icon = Icons.Outlined.Download)
+
+                    Spacer(modifier = Modifier.width(14.dp))
+
+                    Column {
+                        Text(
+                            text = "Download Image",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "Choose your preferred quality",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = SecondaryText
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+                // Options
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    option.forEach { item ->
+                        DownloadOptionCard(
+                            option = item,
+                            onClick = { onLabelClick(item) }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Footer
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Security,
+                        contentDescription = null,
+                        tint = SecondaryText,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Image will be saved to your device",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = SecondaryText
+                    )
+                }
             }
         }
     }
 }
 
+@Composable
+private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Box(
+        modifier = Modifier
+            .size(50.dp)
+            .clip(CircleShape)
+            .background(GlassFill)
+            .border(1.dp, GlassBorder, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(25.dp)
+        )
+    }
+}
 
 @Composable
 private fun DownloadOptionCard(
     option: ImageDownloadOption,
     onClick: () -> Unit
 ) {
-
     val icon = when (option) {
-        ImageDownloadOption.SMALL ->
-            Icons.Outlined.PhotoSizeSelectSmall
-
-        ImageDownloadOption.MEDIUM ->
-            Icons.Outlined.PhotoSizeSelectLarge
-
-        ImageDownloadOption.ORIGINAL ->
-            Icons.Outlined.HighQuality
+        ImageDownloadOption.SMALL -> Icons.Outlined.PhotoSizeSelectSmall
+        ImageDownloadOption.MEDIUM -> Icons.Outlined.PhotoSizeSelectLarge
+        ImageDownloadOption.ORIGINAL -> Icons.Outlined.HighQuality
     }
 
     val description = when (option) {
-        ImageDownloadOption.SMALL ->
-            "Quick download • Smaller file"
-
-        ImageDownloadOption.MEDIUM ->
-            "Balanced quality • Recommended"
-
-        ImageDownloadOption.ORIGINAL ->
-            "Maximum quality • Largest file"
-    }
-
-    val badge = when (option) {
-        ImageDownloadOption.SMALL -> "FAST"
-        ImageDownloadOption.MEDIUM -> "RECOMMENDED"
-        ImageDownloadOption.ORIGINAL -> "BEST"
+        ImageDownloadOption.SMALL -> "Quick download • Smaller file"
+        ImageDownloadOption.MEDIUM -> "Balanced quality • Recommended"
+        ImageDownloadOption.ORIGINAL -> "Maximum quality • Largest file"
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(
-                MaterialTheme.colorScheme.surfaceContainerHighest.copy(
-                    alpha = 0.65f
-                )
-            )
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(
-                    alpha = 0.10f
-                ),
-                shape = RoundedCornerShape(22.dp)
-            )
+            .clip(CardShape)
+            .background(GlassFill)
+            .border(1.dp, GlassBorder, CardShape)
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-
-        // Icon
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    MaterialTheme.colorScheme.primary.copy(
-                        alpha = 0.10f
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(26.dp)
-            )
-        }
-
+        GlassIcon(icon = icon)
 
         Spacer(modifier = Modifier.width(14.dp))
 
-
-        // Text
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Text(
-                    text = option.label,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    )
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primary.copy(
-                        alpha = 0.10f
-                    )
-                ) {
-
-                    Text(
-                        text = badge,
-                        modifier = Modifier.padding(
-                            horizontal = 7.dp,
-                            vertical = 3.dp
-                        ),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = option.label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White
+            )
+            Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = SecondaryText
             )
         }
 
-
         Spacer(modifier = Modifier.width(8.dp))
 
-
-        // Arrow
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp)
+            tint = SecondaryText
         )
     }
 }
