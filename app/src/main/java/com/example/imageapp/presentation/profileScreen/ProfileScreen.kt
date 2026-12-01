@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
@@ -36,12 +37,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import com.example.imageapp.presentation.components.HideStatusBar
 import com.example.imageapp.presentation.components.ProTooBar
 import com.example.imageapp.utils.rememberWindowInsetsController
 import kotlinx.coroutines.delay
 
-private const val AUTO_HIDE_MILLIS = 3000L
+private const val AUTO_HIDE_MILLIS = 2000L
 
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
@@ -51,6 +54,7 @@ fun ProfileScreen(
 ) {
     HideStatusBar()
 
+    val isDarkTheme = isSystemInDarkTheme()
     val windowInsetsController = rememberWindowInsetsController()
     var showBars by remember { mutableStateOf(true) }
     var isTouching by remember { mutableStateOf(false) }
@@ -104,7 +108,11 @@ fun ProfileScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
 
         // Full screen web page
         AndroidView(
@@ -113,6 +121,15 @@ fun ProfileScreen(
                 WebView(context).apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
+
+                    // Dark mode for web pages
+                    if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                        WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, true)
+                    }
+                    // Avoid a white flash while loading
+                    if (isDarkTheme) {
+                        setBackgroundColor(android.graphics.Color.BLACK)
+                    }
 
                     // Any touch shows the bars
                     setOnTouchListener { _, event ->

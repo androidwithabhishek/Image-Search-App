@@ -52,9 +52,12 @@ import com.example.imageapp.presentation.components.HideStatusBar
 import com.example.imageapp.presentation.components.ImageDownloadOption
 import com.example.imageapp.utils.SnackBarEvent
 import com.example.imageapp.utils.rememberWindowInsetsController
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlin.math.max
+
+private const val AUTO_HIDE_MILLIS = 3000L
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -67,20 +70,13 @@ fun FullImageScreen(
     onPhotographerNameClick: (String) -> Unit,
     onImageDownloadClick: (String, String?) -> Unit
 ) {
-
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showBars by rememberSaveable { mutableStateOf(true) }
     val windowInsetsController = rememberWindowInsetsController()
     var isDownloadBottomSheetOpen by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    
-    HideStatusBar()
-    DisposableEffect(Unit) {
-        onDispose {
-            windowInsetsController.show(WindowInsetsCompat.Type.navigationBars())
-        }
-    }
+
     val rawUrl = imageClass?.imageUrlRaw
     val thumbnailUrl = imageClass?.imageUrlSmall
 
@@ -110,23 +106,33 @@ fun FullImageScreen(
     val isFullImageReady = state is AsyncImagePainter.State.Success
     val displayPainter = if (isFullImageReady) painter else thumbnailPainter
 
-    // Status bar: always hidden on this screen
-    DisposableEffect(Unit) {
-        windowInsetsController.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
+    HideStatusBar()
 
-        onDispose {
-            windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
+    // Auto hide after a few seconds
+    LaunchedEffect(showBars, isDownloadBottomSheetOpen) {
+        if (showBars && !isDownloadBottomSheetOpen) {
+            delay(AUTO_HIDE_MILLIS)
+            showBars = false
         }
     }
 
-    // Navigation bar: follows the top bar
+    // System bars follow the top bar (status bar stays hidden)
     LaunchedEffect(showBars) {
+        windowInsetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
         if (showBars) {
+            windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
             windowInsetsController.show(WindowInsetsCompat.Type.navigationBars())
         } else {
-            windowInsetsController.hide(WindowInsetsCompat.Type.navigationBars())
+            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    // Restore the bars when leaving the screen
+    DisposableEffect(Unit) {
+        onDispose {
+            windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
         }
     }
 
@@ -170,7 +176,7 @@ fun FullImageScreen(
                     ?: "ImageApp_${System.currentTimeMillis()}"
 
                 onImageDownloadClick(it.toString(), fileName)
-                Toast.makeText(context, "Downloading Started ", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Downloading Started", Toast.LENGTH_SHORT).show()
             }
         }
     )
@@ -239,7 +245,7 @@ fun FullImageScreen(
             }
         }
 
-        // Top bar: change 32.dp to move it up or down
+        // Top bar: change top = 20.dp to move it up or down
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)

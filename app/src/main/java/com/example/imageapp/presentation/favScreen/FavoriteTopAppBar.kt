@@ -1,5 +1,8 @@
 package com.example.imageapp.presentation.favScreen
 
+import android.R.attr.fontWeight
+import android.R.attr.letterSpacing
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -12,7 +15,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.imageapp.presentation.components.font.Baltime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,67 +32,17 @@ fun FavoriteTopAppBar(
         scrollBehavior = topAppBarScrollBehavior,
 
         title = {
-            val words = title.trim().split(" ")
-
             Text(
-                text = buildAnnotatedString {
-
-                    words.forEachIndexed { index, word ->
-
-                        withStyle(
-                            style = SpanStyle(
-                                color = Color.White.copy(
-                                    alpha = 0.8f
-                                ),
-                            )
-                        ) {
-                            append(word)
-                        }
-
-                        if (index < words.lastIndex) {
-                            append(" ")
-                        }
-                    }
-                },
-                fontSize = 27.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.5).sp
+                text = title,
+                modifier.padding(start = 8.dp),
+                fontFamily = Baltime,
+                color = Color.White.copy(alpha = 0.8f),
+                fontSize = 35.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (2).sp
             )
         },
 
-//        actions = {
-//
-//            Box(
-//                modifier = Modifier
-//                    .padding(end = 12.dp)
-//                    .size(44.dp)
-//                    .clip(CircleShape)
-//                    .background(
-//                        MaterialTheme.colorScheme.surface.copy(
-//                            alpha = 0.65f
-//                        )
-//                    )
-//                    .border(
-//                        width = 1.dp,
-//                        color = MaterialTheme.colorScheme.onSurface.copy(
-//                            alpha = 0.08f
-//                        ),
-//                        shape = CircleShape
-//                    )
-//                    .clickable {
-//                        onSearchClick()
-//                    },
-//                contentAlignment = Alignment.Center
-//            ) {
-//
-//                Icon(
-//                    imageVector = Icons.Default.Search,
-//                    contentDescription = "Search",
-//                    tint = MaterialTheme.colorScheme.onSurface,
-//                    modifier = Modifier.size(22.dp)
-//                )
-//            }
-//        },
 
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,

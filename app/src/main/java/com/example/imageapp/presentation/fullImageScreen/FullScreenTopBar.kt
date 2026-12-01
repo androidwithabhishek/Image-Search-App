@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,6 +40,10 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 
+// Change these two to resize the buttons
+private val CircleSize = 42.dp
+private val IconSize = 18.dp
+
 @Composable
 fun FullScreenTopBar(
     modifier: Modifier = Modifier,
@@ -47,7 +52,7 @@ fun FullScreenTopBar(
     onProfileClick: (String) -> Unit,
     onDownloadClick: () -> Unit,
     image: DomainUnsplashImage?,
-    hazeState: HazeState? = null
+    hazeState: HazeState? = null,
 ) {
     AnimatedVisibility(
         visible = isVisible,
@@ -61,18 +66,14 @@ fun FullScreenTopBar(
                 .padding(start = 12.dp, end = 12.dp, top = 4.dp),   // top gap
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(
-                onClick = onBackButtonClick,
-                modifier = Modifier.size(32.dp).glass(hazeState)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color.White
-                )
-            }
+            GlassIconButton(
+                painter = rememberVectorPainter(Icons.AutoMirrored.Filled.ArrowBack),
+                contentDescription = "Back",
+                hazeState = hazeState,
+                onClick = onBackButtonClick
+            )
 
-            Spacer(modifier = Modifier.width(24.dp))
+            Spacer(modifier = Modifier.width(20.dp))
 
             Box(modifier = Modifier.weight(1f)) {
                 if (image != null) {
@@ -115,19 +116,38 @@ fun FullScreenTopBar(
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(30.dp))
 
-            IconButton(
-                onClick = onDownloadClick,
-                modifier = Modifier.size(44.dp).glass(hazeState)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.baseline_download_24),
-                    contentDescription = "Download",
-                    tint = Color.White
-                )
-            }
+            GlassIconButton(
+                painter = painterResource(R.drawable.baseline_download_24),
+                contentDescription = "Download",
+                hazeState = hazeState,
+                onClick = onDownloadClick
+            )
         }
+    }
+}
+
+@Composable
+private fun GlassIconButton(
+    painter: Painter,
+    contentDescription: String,
+    hazeState: HazeState?,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(CircleSize)
+            .glass(hazeState)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painter,
+            contentDescription = contentDescription,
+            tint = Color.White,
+            modifier = Modifier.size(IconSize)
+        )
     }
 }
 
@@ -140,7 +160,7 @@ private fun Modifier.glass(hazeState: HazeState?): Modifier {
             blurRadius = 20.dp
             backgroundColor = Color.Transparent
             tints = listOf(HazeTint(Color.Black.copy(alpha = 0.25f)))
-            noiseFactor = 0f
+            noiseFactor = 1f
         }
     }
 }

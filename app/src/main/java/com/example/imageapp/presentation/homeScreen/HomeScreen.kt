@@ -4,6 +4,8 @@ package com.example.imageapp.presentation.homeScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
@@ -25,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
@@ -35,6 +38,7 @@ import com.example.imageapp.presentation.components.blurred.BlurredImageVertical
 import com.example.imageapp.R
 import com.example.imageapp.domain.model.DomainUnsplashImage
 import com.example.imageapp.presentation.components.BlurredBackground
+import com.example.imageapp.presentation.components.HideStatusBar
 import com.example.imageapp.presentation.components.rememberBackgroundUrl
 import com.example.imageapp.utils.SnackBarEvent
 import dev.chrisbanes.haze.rememberHazeState
@@ -79,39 +83,52 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
-
             HomeTopAppBar(
                 topAppBarScrollBehavior = scrollBehavior,
-                title = "Image App",
+                title = "Imagelary",
                 onSearchClick = onSearchClick,
                 hazeState = hazeState
             )
 
-
-
-            ImageVerticalGrid(
-                modifier = Modifier,
-                images = images,
-                onImageClick = onImageClick,
-                favoriteImageIDs = favoriteImageIDs,
-
-                onImageDragStart = { image ->
-                    activeImage = image
-                    showImagePreview = true
-                },
-                onImageDragEnd = { showImagePreview = false },
-                isFav = false,
-                onFavClick = { toggleFavoriteStatus(it) },
-                state = gridState
-            )
-
-
+            // moves the grid up by `pull` and makes it taller by the same amount,
+            // so there is no empty gap at the bottom
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .layout { measurable, constraints ->
+                        val pull = 8.dp.roundToPx()
+                        val height = constraints.maxHeight + pull
+                        val placeable = measurable.measure(
+                            constraints.copy(minHeight = height, maxHeight = height)
+                        )
+                        layout(placeable.width, constraints.maxHeight) {
+                            placeable.place(0, -pull)
+                        }
+                    }
+            ) {
+                ImageVerticalGrid(
+                    modifier = Modifier.fillMaxSize(),
+                    images = images,
+                    onImageClick = onImageClick,
+                    favoriteImageIDs = favoriteImageIDs,
+                    onImageDragStart = { image ->
+                        activeImage = image
+                        showImagePreview = true
+                    },
+                    onImageDragEnd = { showImagePreview = false },
+                    isFav = false,
+                    onFavClick = { toggleFavoriteStatus(it) },
+                    state = gridState
+                )
+            }
         }
+
+
         FloatingActionButton(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 20.dp, bottom = 20.dp)
+                .padding(end = 20.dp, bottom = 25.dp)
                 .padding(24.dp),
             onClick = { onFABClick() },
             containerColor = Color.White.copy(alpha = 0.55f),
@@ -127,6 +144,7 @@ fun HomeScreen(
                 tint = Color.Black
             )
         }
+
         ZoomedImageCard(image = activeImage, isVisibility = showImagePreview)
     }
 }

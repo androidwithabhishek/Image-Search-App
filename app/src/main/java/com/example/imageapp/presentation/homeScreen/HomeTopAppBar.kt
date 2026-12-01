@@ -1,8 +1,12 @@
 package com.example.imageapp.presentation.homeScreen
 
+import android.R.attr.fontFamily
+import android.R.attr.fontWeight
+import android.R.attr.letterSpacing
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -22,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.imageapp.presentation.components.font.Baltime
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
@@ -36,22 +41,23 @@ fun HomeTopAppBar(
     onSearchClick: () -> Unit
 ) {
     TopAppBar(
-        modifier = modifier,
+        modifier = modifier.padding(start = 6.dp, end = 12.dp, top = 0.dp, bottom = 0.dp).offset(y = -8.dp),
         scrollBehavior = topAppBarScrollBehavior,
         title = {
             Text(
-                text = title.trim(),
+                text = title,
+                modifier.padding(start = 2.dp),
+                fontFamily = Baltime,
                 color = Color.White.copy(alpha = 0.8f),
-                fontSize = 27.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.5).sp
+                fontSize = 42.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (2).sp
             )
         },
         actions = {
             Box(
                 modifier = Modifier
-                    .padding(end = 12.dp)
-                    .size(44.dp)
+                    .size(42.dp)
                     .clip(CircleShape)          // must come before hazeEffect
                     .hazeEffect(state = hazeState) {
                         blurRadius = 0.dp
@@ -74,5 +80,6 @@ fun HomeTopAppBar(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent
         )
+
     )
 }
