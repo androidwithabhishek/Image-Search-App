@@ -30,10 +30,12 @@ import androidx.navigation.NavHostController
 import androidx.paging.compose.LazyPagingItems
 
 import com.example.imageapp.presentation.components.ImageVerticalGrid
-import com.example.imageapp.presentation.components.ZoomedImageCard
+
 import com.example.imageapp.presentation.components.blurred.BlurredImageVerticalGrid
 import com.example.imageapp.R
 import com.example.imageapp.domain.model.DomainUnsplashImage
+import com.example.imageapp.presentation.components.BlurredBackground
+import com.example.imageapp.presentation.components.ZoomedImageCard
 
 import com.example.imageapp.utils.SnackBarEvent
 import kotlinx.coroutines.flow.Flow
@@ -67,19 +69,26 @@ fun FavoritesScreen(
         }
     }
     Box(modifier = Modifier.fillMaxSize()) {
-        BlurredImageVerticalGrid(
-            images = images,
-            onImageClick = onImageClick,
-            favoriteImageIDs = favoriteImageIDs,
 
-            onImageDragStart = { image ->
-                activeImage = image
-                showImagePreview = true
-            },
-            onImageDragEnd = { showImagePreview = false },
-            onFavClick = { toggleFavoriteStatus(it) },
-            isFav = false,
+// Option 1
+        BlurredBackground(
+            imageUrl = if (images.itemCount > 0) images.peek(0)?.imageUrlSmall else null
         )
+
+// Option 2
+//        BlurredImageVerticalGrid(
+//            images = images,
+//            onImageClick = onImageClick,
+//            favoriteImageIDs = favoriteImageIDs,
+//
+//            onImageDragStart = { image ->
+//                activeImage = image
+//                showImagePreview = true
+//            },
+//            onImageDragEnd = { showImagePreview = false },
+//            onFavClick = { toggleFavoriteStatus(it) },
+//            isFav = false,
+//        )
 
 
         Column {
@@ -87,7 +96,7 @@ fun FavoritesScreen(
 
             FavoriteTopAppBar(
                 topAppBarScrollBehavior = scrollBehavior,
-                title = "Your Favorite Images",
+                title = "My Favorite Images",
                 onSearchClick = onSearchClick
             )
 

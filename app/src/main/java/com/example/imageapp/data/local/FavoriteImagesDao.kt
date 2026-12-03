@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 {
 
 
-    @Query("SELECT * FROM favorite_images_table")
+    @Query("SELECT * FROM favorite_images_table ORDER BY rowid DESC")
     fun getAllFavoriteImages(): PagingSource<Int, FavoriteImageEntity>
 
     // 1st used

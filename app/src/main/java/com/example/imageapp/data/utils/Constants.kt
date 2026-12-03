@@ -2,8 +2,10 @@ package com.example.imageapp.data.utils
 
 object Constants{
 
-//    "VlFL9PeES9y3aD3jK82lqWFHwmctx3NfQX93L0Tip9I"
-    const val API_KEY = "JfPigLvhpNO-K_FOVAOXqF3M5pg7pt3MxAM99M7sg2U"
+
+//    const val API_KEY = "JfPigLvhpNO-K_FOVAOXqF3M5pg7pt3MxAM99M7sg2U"
+
+    const val API_KEY = "VlFL9PeES9y3aD3jK82lqWFHwmctx3NfQX93L0Tip9I"
     const val BASE_URL ="https://api.unsplash.com/"
 
 

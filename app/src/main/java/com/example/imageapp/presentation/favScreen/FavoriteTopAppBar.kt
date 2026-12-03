@@ -37,9 +37,9 @@ fun FavoriteTopAppBar(
                 modifier.padding(start = 8.dp),
                 fontFamily = Baltime,
                 color = Color.White.copy(alpha = 0.8f),
-                fontSize = 35.sp,
+                fontSize = 33.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = (2).sp
+                letterSpacing = (1).sp
             )
         },
 
