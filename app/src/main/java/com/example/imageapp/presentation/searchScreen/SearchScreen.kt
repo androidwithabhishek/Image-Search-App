@@ -83,7 +83,7 @@ fun SearchScreen(
     favoriteImageIDs: List<String>,
     onBackClick: () -> Unit = { navHostController.navigateUp() },
     onSearch: (String) -> Unit,
-    onImageClick: (String, Int) -> Unit,
+    onImageClick: (String, String) -> Unit,
     toggleFavoriteStatus: (DomainUnsplashImage) -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }

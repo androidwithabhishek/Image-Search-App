@@ -38,9 +38,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.flowWithLifecycle
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.CachePolicy
@@ -68,7 +70,8 @@ fun FullImageScreen(
     imageClass: DomainUnsplashImage?,
     onBackClick: () -> Unit,
     onPhotographerNameClick: (String) -> Unit,
-    onImageDownloadClick: (String, String?) -> Unit
+    onImageDownloadClick: (String, String?) -> Unit,
+    imageUrl: String
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -77,8 +80,8 @@ fun FullImageScreen(
     var isDownloadBottomSheetOpen by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val rawUrl = imageClass?.imageUrlRaw
-    val thumbnailUrl = imageClass?.imageUrlSmall
+    val rawUrl = imageClass?.imageUrlRaw?:imageUrl
+    val thumbnailUrl = imageClass?.imageUrlSmall?:imageUrl
 
     val imageRequest = remember(rawUrl) {
         ImageRequest.Builder(context)
@@ -135,9 +138,11 @@ fun FullImageScreen(
             windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
         }
     }
+    val localLifecycleObserver = LocalLifecycleOwner.current
 
-    LaunchedEffect(Unit) {
-        snackBarEvent.collect { event ->
+
+    LaunchedEffect(snackBarEvent) {
+        snackBarEvent.flowWithLifecycle(localLifecycleObserver.lifecycle).collect() { event ->
             snackBarHostState.showSnackbar(
                 message = event.message,
                 duration = event.duration
@@ -163,9 +168,9 @@ fun FullImageScreen(
                 }
             }
             val url = when (option) {
-                ImageDownloadOption.SMALL -> imageClass?.imageUrlSmall
-                ImageDownloadOption.MEDIUM -> imageClass?.imageUrlRegular
-                ImageDownloadOption.ORIGINAL -> imageClass?.imageUrlRaw
+                ImageDownloadOption.SMALL -> imageClass?.imageUrlSmall?:imageUrl
+                ImageDownloadOption.MEDIUM -> imageClass?.imageUrlRegular?:imageUrl
+                ImageDownloadOption.ORIGINAL -> imageClass?.imageUrlRaw?:imageUrl
             }
             url?.let {
                 val fileName = imageClass?.description
@@ -208,7 +213,7 @@ fun FullImageScreen(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(50.dp)
+                    .blur(200.dp)
             )
 
             // Main zoomable image

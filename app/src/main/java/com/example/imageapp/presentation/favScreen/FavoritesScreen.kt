@@ -52,8 +52,7 @@ fun FavoritesScreen(
     images: LazyPagingItems<DomainUnsplashImage>,
     favoriteImageIDs: List<String>,
     onBackClick: () -> Unit = { navHostController.navigateUp() },
-
-    onImageClick: (String, Int) -> Unit,
+    onImageClick: (String, String) -> Unit,
     toggleFavoriteStatus: (DomainUnsplashImage) -> Unit,
     onSearchClick: () -> Unit,
 ) {

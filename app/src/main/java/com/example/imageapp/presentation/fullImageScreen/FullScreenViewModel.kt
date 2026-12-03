@@ -34,6 +34,7 @@ class FullScreenViewModel @Inject constructor(
 
 
     private val imageId = savedStateHandle.toRoute<Routes.FullScreen>().imageId
+
     var image: DomainUnsplashImage? by mutableStateOf(null)
         private set
 
@@ -61,8 +62,8 @@ class FullScreenViewModel @Inject constructor(
             } catch (e: Exception) {
                 _snackBarEvent.send(
                     SnackBarEvent(
-                        message = "Download failed: ${e.message}",
-                        )
+                        message = "Download failed: ${e.message}",  )
+
                 )
 
             }

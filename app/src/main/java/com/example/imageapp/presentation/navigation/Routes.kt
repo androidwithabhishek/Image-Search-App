@@ -18,7 +18,7 @@ sealed class Routes
 
 
     @Serializable
-    data class FullScreen(val imageId: String, val index:Int) : Routes()
+    data class FullScreen(val imageId: String,val imageUrl:String) : Routes()
 
     @Serializable
     data class ProfileScreen(val profileLink: String) : Routes()

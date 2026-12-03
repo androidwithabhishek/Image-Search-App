@@ -53,7 +53,7 @@ fun HomeScreen(
     scrollBehavior: TopAppBarScrollBehavior,
     images: LazyPagingItems<DomainUnsplashImage>,
     favoriteImageIDs: List<String>,
-    onImageClick: (String, index: Int) -> Unit,
+    onImageClick: (String, imageUrl: String) -> Unit,
     toggleFavoriteStatus: (DomainUnsplashImage) -> Unit,
     onSearchClick: () -> Unit,
     onFABClick: () -> Unit,

@@ -28,7 +28,6 @@ import com.example.imageapp.presentation.searchScreen.SearchScreen
 import com.example.imageapp.presentation.searchScreen.SearchViewModel
 
 
-
 import com.example.imageapp.presentation.homeScreen.HomeScreen
 import com.example.imageapp.presentation.homeScreen.MainViewModel
 
@@ -57,17 +56,42 @@ fun Navigation(
                 snackBarHostState = snackBarState,
                 snackBarEvent = viewModel.snackBarEvent,
                 scrollBehavior = topAppBarScrollBehavior,
-                onImageClick = { imageId, index ->
-                    navController.navigate(Routes.FullScreen(imageId = imageId, index = index))
+                onImageClick = { imageId, imageUrl ->
+                    navController.navigate(Routes.FullScreen(imageId = imageId, imageUrl))
                 },
                 onSearchClick = { navController.navigate(Routes.SearchScreen) },
                 onFABClick = { navController.navigate(Routes.FavScreen) },
                 favoriteImageIDs = favoriteImageIdsHome,
                 toggleFavoriteStatus = {
                     viewModel.toggleFavoriteStatus(it)
-                },
+                }
+            )
 
-                )
+
+        }
+
+
+        composable<Routes.FullScreen> { backStackEntry ->
+
+
+            val fullScreenViewModel: FullScreenViewModel = hiltViewModel()
+
+            val image = fullScreenViewModel.image
+val imageUrl = backStackEntry.toRoute<Routes.FullScreen>().imageUrl
+
+            FullImageScreen(
+                snackBarHostState = snackBarState,
+                snackBarEvent = fullScreenViewModel.snackBarEvent,
+                imageClass = image,
+                onBackClick = { navController.navigateUp() },
+                onPhotographerNameClick = { profileLink ->
+                    navController.navigate(Routes.ProfileScreen(profileLink))
+                },
+                onImageDownloadClick = { url, title ->
+                    fullScreenViewModel.downloadImage(url, title = title.toString())
+                },
+                imageUrl = imageUrl
+            )
 
 
         }
@@ -83,11 +107,11 @@ fun Navigation(
                 snackBarEvent = viewModelSearch.snackBarEvent,
                 scrollBehavior = topAppBarScrollBehavior,
                 images = searchFeed,
-                onImageClick = { imageId, index ->
+                onImageClick = { imageId, imageUrl ->
                     navController.navigate(
                         Routes.FullScreen(
                             imageId = imageId,
-                            index = index
+                            imageUrl = imageUrl
                         )
                     )
                 },
@@ -124,12 +148,12 @@ fun Navigation(
                 favoriteImageIDs = favoriteImageIds,
 
 
-                onImageClick = { Imageid, Index ->
+                onImageClick = { imageId, imageUrl ->
 
                     navController.navigate(
                         Routes.FullScreen(
-                            imageId = Imageid,
-                            index = Index
+                            imageId = imageId,
+                            imageUrl = imageUrl
                         )
                     )
                 },
@@ -141,29 +165,7 @@ fun Navigation(
                 onSearchClick = { navController.navigate(Routes.SearchScreen) })
         }
 
-        composable<Routes.FullScreen> { backStackEntry ->
 
-
-            val fullScreenViewModel: FullScreenViewModel = hiltViewModel()
-
-            val image = fullScreenViewModel.image
-
-
-            FullImageScreen(
-                snackBarHostState = snackBarState,
-                snackBarEvent = fullScreenViewModel.snackBarEvent,
-                imageClass = image,
-                onBackClick = { navController.navigateUp() },
-                onPhotographerNameClick = { profileLink ->
-                    navController.navigate(Routes.ProfileScreen(profileLink))
-                },
-                onImageDownloadClick = { url, title ->
-                    fullScreenViewModel.downloadImage(url, title = title.toString())
-                }
-            )
-
-
-        }
 
         composable<Routes.ProfileScreen> { backStackEntry ->
 
